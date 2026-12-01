@@ -1,4 +1,4 @@
 # ngodash
 
 
-Deployment space for small project
+New deployment space for ngo dashboard
