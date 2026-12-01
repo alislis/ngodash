@@ -1,0 +1,928 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Грантова дошка для ГО</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: реєстр-дошка — шапка зі зведенням, панель фільтрів, п'ять колонок за часом до дедлайну; картка = справа з печаткою днів і індексом відповідності */
+:root{
+  --paper:#EDF0EC; --sheet:#FFFFFF; --ink:#1B2438; --ink-2:#4F5A70; --rule:#CDD4CF;
+  --stamp:#2D47B0; --stamp-soft:#E3E8F8;
+  --hot:#B8322A; --hot-soft:#F7E2DF; --warm:#9A6408; --warm-soft:#F6EBD3; --calm:#2E6E4E; --calm-soft:#DDEEE3;
+  --c1:#B8486B; --c2:#3E6B4F; --c3:#C27A1A; --c4:#3B5BA9; --c5:#1F8A8A; --c6:#7A4FA3; --c7:#A5502E; --c8:#5B6575;
+  --f-display:"Unbounded","Golos Text",system-ui,sans-serif;
+  --f-body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#141A24; --sheet:#1C2431; --ink:#E6EAF2; --ink-2:#A3ADC0; --rule:#2F3A4B;
+  --stamp:#8FA6F2; --stamp-soft:#26314D;
+  --hot:#F08A80; --hot-soft:#3D2226; --warm:#E3B25E; --warm-soft:#3A2F1C; --calm:#7FCB9F; --calm-soft:#1E3529;
+  --c1:#E58AA6; --c2:#8DC3A0; --c3:#E7AE5B; --c4:#93AAEE; --c5:#6FCFCF; --c6:#B996E0; --c7:#E59A78; --c8:#A6B0C0;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#141A24; --sheet:#1C2431; --ink:#E6EAF2; --ink-2:#A3ADC0; --rule:#2F3A4B;
+  --stamp:#8FA6F2; --stamp-soft:#26314D;
+  --hot:#F08A80; --hot-soft:#3D2226; --warm:#E3B25E; --warm-soft:#3A2F1C; --calm:#7FCB9F; --calm-soft:#1E3529;
+  --c1:#E58AA6; --c2:#8DC3A0; --c3:#E7AE5B; --c4:#93AAEE; --c5:#6FCFCF; --c6:#B996E0; --c7:#E59A78; --c8:#A6B0C0;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1480px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header.top{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:16px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,4vw,44px);line-height:1.05;margin:6px 0 0;text-wrap:balance;letter-spacing:-.01em}
+h1 span{color:var(--stamp)}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stat{display:flex;flex-direction:column;min-width:84px}
+.stat b{font-family:var(--f-mono);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.stat small{font-size:12px;color:var(--ink-2);margin-top:4px}
+.stat.hot b{color:var(--hot)}
+.stat.good b{color:var(--calm)}
+.banner{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--warm-soft);border:1px solid var(--warm);border-left-width:4px;border-radius:8px;padding:10px 14px;font-size:13.5px}
+.banner p{margin:0;flex:1 1 420px;min-width:0}
+.controls{display:flex;flex-direction:column;gap:12px;background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.search{flex:1 1 260px;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink)}
+.chip{font:inherit;font-size:13px;border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.profile-line{font-size:13px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.profile-line b{color:var(--ink);font-weight:600}
+.toggle{font-size:13px;display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);cursor:pointer;padding:4px 6px}
+.toggle input{accent-color:var(--stamp);width:16px;height:16px}
+.board-scroll{overflow-x:auto;padding-bottom:8px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(270px,1fr));gap:14px;min-width:min(100%,1400px)}
+.col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.col-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--colc);padding:4px 2px 8px;position:sticky;top:env(safe-area-inset-top,0px)}
+.col-head h2{font-family:var(--f-display);font-weight:500;font-size:15px;margin:0}
+.col-head span{font-family:var(--f-mono);font-size:13px;color:var(--ink-2)}
+.col-note{font-size:12px;color:var(--ink-2);margin:-4px 2px 2px}
+.empty{font-size:13px;color:var(--ink-2);border:1px dashed var(--rule);border-radius:8px;padding:14px;text-align:center}
+.cardwrap{position:relative}
+.card{position:relative;background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--sec);border-radius:8px;padding:12px 12px 34px 14px;display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%;transition:transform .12s ease, box-shadow .12s ease}
+.card:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgb(0 0 0 / .08)}
+.card.exp{border-top-style:dashed;border-right-style:dashed;border-bottom-style:dashed}
+.card:focus-visible,.chip:focus-visible,.search:focus-visible,.star:focus-visible,.btn:focus-visible{outline:2px solid var(--stamp);outline-offset:2px}
+.card .sec{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--sec);padding-right:64px}
+.card .ttl{font-size:14.5px;font-weight:600;margin:0;line-height:1.3;padding-right:64px;text-wrap:pretty}
+.card .org{font-size:12.5px;color:var(--ink-2)}
+.card .aud{font-size:12.5px;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.card .foot{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.amt{font-family:var(--f-mono);font-size:12px;font-weight:500;background:var(--stamp-soft);color:var(--stamp);padding:2px 7px;border-radius:4px}
+.idx{font-family:var(--f-mono);font-size:12px;font-weight:700;padding:2px 7px;border-radius:4px;display:inline-flex;gap:6px;align-items:baseline;font-variant-numeric:tabular-nums}
+.idx small{font-weight:500;font-size:11px;letter-spacing:.02em}
+.s-direct{background:var(--calm-soft);color:var(--calm)}
+.s-high{background:var(--stamp-soft);color:var(--stamp)}
+.s-pot{background:var(--warm-soft);color:var(--warm)}
+.s-low{background:var(--paper);color:var(--ink-2);outline:1px dashed var(--rule)}
+.tag{font-size:11.5px;padding:2px 7px;border-radius:4px;border:1px solid var(--rule);color:var(--ink-2)}
+.tag.warn{border-color:var(--warm);color:var(--warm);background:var(--warm-soft)}
+.tag.ok{border-color:var(--calm);color:var(--calm);background:var(--calm-soft)}
+.tag.wait{border-style:dashed;color:var(--stamp);border-color:var(--stamp)}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld span{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.fld select,.fld input[type=number],.fld input[type=text]{font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);min-width:0;width:100%}
+.fld select.on{border-color:var(--stamp);box-shadow:inset 0 0 0 1px var(--stamp)}
+.period{align-items:end}.period .fld{width:170px}
+.fld input[type=date]{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);min-width:0;width:100%}
+.fld input.on{border-color:var(--stamp);box-shadow:inset 0 0 0 1px var(--stamp)}
+.spacer{flex:1}
+.btn.share{padding:7px 14px;font-size:13px}
+.sharebox{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sharebox input{flex:1 1 320px;min-width:0;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink)}
+.src{font-size:12.5px;color:var(--ink-2)}
+@media (max-width:900px){.filters{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.period .fld{width:calc(50% - 4px)}.spacer{display:none}.filters{grid-template-columns:1fr}}
+/* печатка з днями до дедлайну */
+.stamp{position:absolute;top:10px;right:10px;width:56px;height:56px;border-radius:50%;border:2px solid var(--stc);outline:1px solid var(--stc);outline-offset:-6px;color:var(--stc);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-9deg);font-family:var(--f-mono);line-height:1;background:var(--stbg)}
+.stamp b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.stamp small{font-size:9px;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.stamp.inf b{font-size:20px}
+.stamp.dash{border-style:dashed}
+.dl{font-family:var(--f-mono);font-size:12px;color:var(--ink-2)}
+.star{position:absolute;bottom:6px;right:6px;background:none;border:0;font-size:18px;line-height:1;cursor:pointer;color:var(--rule);padding:4px}
+.star[aria-pressed="true"]{color:var(--warm)}
+.mv{position:absolute;bottom:6px;right:36px;display:flex;gap:3px;align-items:center}
+.mvb{font:inherit;font-size:10px;line-height:1;border:1px solid var(--rule);background:var(--sheet);color:var(--ink-2);border-radius:4px;padding:4px 6px;cursor:pointer}
+.mvb:hover:not([disabled]){color:var(--ink);border-color:var(--ink-2)}
+.mvb[disabled]{opacity:.35;cursor:default}
+.mvb:focus-visible{outline:2px solid var(--stamp);outline-offset:2px}
+.grip{cursor:grab;color:var(--ink-2);padding:0 4px;font-size:16px;line-height:1;user-select:none}
+.grip:active{cursor:grabbing}
+.cardwrap.dragging{opacity:.45}
+.cardwrap.drop-before::before,.cardwrap.drop-after::after{content:"";position:absolute;left:0;right:0;height:3px;border-radius:2px;background:var(--stamp);z-index:2}
+.cardwrap.drop-before::before{top:-7px}
+.cardwrap.drop-after::after{bottom:-7px}
+dialog{border:0;border-radius:12px;padding:0;max-width:720px;width:calc(100% - 32px);max-height:calc(100% - 32px);overflow:auto;background:var(--sheet);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0 / .35)}
+dialog::backdrop{background:rgb(15 20 30 / .55)}
+.dlg{display:flex;flex-direction:column;gap:14px;padding:22px;border-top:6px solid var(--sec,var(--stamp));border-radius:12px}
+.dlg h2{font-family:var(--f-display);font-weight:500;font-size:20px;line-height:1.25;margin:0;text-wrap:balance}
+.dlg h3{font-family:var(--f-mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);margin:0 0 6px;font-weight:500}
+.dlg dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:0}
+.dlg dt{font-family:var(--f-mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);padding-top:2px}
+.dlg dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.dlg ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:13.5px}
+.dlg ul.chk{list-style:none;padding:0}
+.dlg ul.chk label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.dlg ul.chk input{margin-top:3px;accent-color:var(--stamp);width:16px;height:16px;flex:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.note{font-size:13.5px;background:var(--warm-soft);color:var(--ink);border-left:3px solid var(--warm);padding:10px 12px;border-radius:4px}
+.note.info{background:var(--stamp-soft);border-left-color:var(--stamp)}
+.bd{width:100%;border-collapse:collapse;font-size:13px}
+.bd th,.bd td{padding:6px 8px 6px 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.bd th{font-weight:500}
+.bd td.p{font-family:var(--f-mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bd td.w{color:var(--ink-2)}
+.idxbox{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.idxbox .big{font-family:var(--f-mono);font-size:36px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.meter{flex:1 1 160px;height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
+.meter i{display:block;height:100%;background:currentColor}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.btn{font:inherit;font-weight:600;text-decoration:none;border-radius:8px;padding:10px 16px;border:1px solid var(--ink);background:var(--ink);color:var(--sheet);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.fieldset{display:flex;flex-wrap:wrap;gap:6px 14px}
+.fieldset label{font-size:13.5px;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.fieldset input{accent-color:var(--stamp);width:16px;height:16px}
+textarea.json{width:100%;min-height:110px;font:12px/1.4 var(--f-mono);padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink)}
+pre.schema{margin:0;font:11.5px/1.4 var(--f-mono);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:10px;overflow-x:auto}
+details.aside{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:10px 14px}
+details.aside summary{cursor:pointer;font-weight:600;font-size:14px}
+details.aside ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+details.aside li span{color:var(--ink-2)}
+footer{font-size:12.5px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:6px 18px;border-top:1px solid var(--rule);padding-top:12px}
+a{color:var(--stamp)}
+@media (max-width:760px){
+  .board{grid-template-columns:1fr;min-width:0}
+  .board-scroll{overflow:visible}
+  .dlg dl{grid-template-columns:1fr}
+  .dlg dt{padding-top:6px}
+  .two{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow" id="eyebrow">Грантовий дайджест для ГО · родини військових</div>
+      <h1>Грантова дошка <span id="hMonth"></span></h1>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><b id="sTotal">0</b><small>у вибірці</small></div>
+      <div class="stat good"><b id="sDirect">0</b><small>пряма відповідність</small></div>
+      <div class="stat hot"><b id="sWeek">0</b><small>дедлайн ≤ 7 днів</small></div>
+      <div class="stat"><b id="sStar">0</b><small>у роботі ★</small></div>
+    </div>
+  </header>
+
+  <div class="banner" id="banner">
+    <p id="bannerTxt"></p>
+    <button class="chip" type="button" id="bData">Про дані та підключення джерел</button>
+  </div>
+
+  <section class="controls" aria-label="Фільтри">
+    <div class="row">
+      <input id="q" class="search" type="search" placeholder="Пошук: донор, назва, аудиторія, англійські терміни — напр. «MHPSS», «CSO», «полонені», «Єднання»" aria-label="Пошук">
+    </div>
+    <div class="row profile-line">
+      <span id="profTxt"></span>
+      <button class="chip" type="button" id="bProf">Налаштувати профіль ГО</button>
+    </div>
+    <div class="filters">
+      <label class="fld"><span>Географія конкурсу</span><select id="fGeo"></select></label>
+      <label class="fld" id="fOblW" hidden><span>Область</span><select id="fObl"></select></label>
+      <label class="fld"><span>Тип заявника</span><select id="fAp"></select></label>
+      <label class="fld"><span>Тематичний напрям</span><select id="fTh"></select></label>
+      <label class="fld"><span>Цільова група</span><select id="fGr"></select></label>
+      <label class="fld"><span>Тип фінансування</span><select id="fFt"></select></label>
+      <label class="fld"><span>Розмір фінансування</span><select id="fAmt"></select></label>
+      <label class="fld"><span>Статус конкурсу</span><select id="fSt"></select></label>
+      <label class="fld"><span>Релевантність</span><select id="fRel"></select></label>
+    </div>
+    <div class="row period">
+      <label class="fld"><span>Дедлайн від</span><input type="date" id="fFrom"></label>
+      <label class="fld"><span>до</span><input type="date" id="fTo"></label>
+      <label class="toggle"><input type="checkbox" id="fOpen" checked> Показувати без дедлайну</label>
+    </div>
+    <div class="row">
+      <label class="toggle"><input type="checkbox" id="fOk"> Лише перевірені першоджерела (інакше — усі знайдені)</label>
+      <label class="toggle"><input type="checkbox" id="fStar"> Лише «у роботі» ★</label>
+      <span class="spacer"></span>
+      <button class="chip" type="button" id="fOrder" hidden>Скинути ручний порядок</button>
+      <button class="chip" type="button" id="fReset">Скинути фільтри</button>
+      <button class="btn share" type="button" id="fShare">Поділитися фільтром</button>
+    </div>
+    <div class="sharebox" id="shareBox" hidden>
+      <input id="shareUrl" readonly aria-label="Посилання з фільтром">
+      <span id="shareMsg" class="src"></span>
+    </div>
+  </section>
+
+  <div class="board-scroll"><div class="board" id="board"></div></div>
+
+  <div id="asides"></div>
+
+  <footer>
+    <span>⚠ — першоджерело не прочитано або умови треба звірити окремо.</span>
+    <span>★ позначки, профіль ГО й ваші відмітки критеріїв зберігаються лише у вашому браузері.</span>
+    <span>Індекс відповідності — орієнтир за вашим профілем, а не рішення про право на участь.</span>
+    <span>Перед поданням завжди звіряйте умови з офіційним оголошенням.</span>
+  </footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dTitle"><div class="dlg" id="dBody"></div></dialog>
+<dialog id="dlgP" aria-labelledby="pTitle"><div class="dlg" id="pBody"></div></dialog>
+<dialog id="dlgD" aria-labelledby="xTitle"><div class="dlg" id="xBody"></div></dialog>
+
+<script>
+/* ---------- довідники ---------- */
+const SNAP="2026-12-01";
+let META={snapshot:SNAP,updated:"",src:"file",note:""};
+const THEMES={
+ psych:{n:"Психологічна підтримка",c:"--c1"},
+ mhpss:{n:"Психосоціальна підтримка",c:"--c6"},
+ family:{n:"Підтримка родин військових",c:"--c3"},
+ humanitarian:{n:"Гуманітарна допомога",c:"--c7"},
+ vetpolicy:{n:"Ветеранська політика",c:"--c2"},
+ social:{n:"Соціальний захист",c:"--c5"},
+ civil:{n:"Розвиток громадянського суспільства",c:"--c4"},
+ advocacy:{n:"Дослідження та адвокація",c:"--c8"},
+ culture:{n:"Культура та мистецтво",c:"--c7"},
+ other:{n:"Інший напрям",c:"--c8"}
+};
+const GROUPS={fam:"Родини чинних військовослужбовців",spouse:"Дружини та чоловіки військових",child:"Діти військових",parent:"Батьки військових",fallen:"Родини загиблих",pow:"Родини військовополонених",missing:"Родини зниклих безвісти",crisis:"Родини у кризових життєвих обставинах",vuln:"Вразливі групи населення"};
+const FG={fam:["fam","spouse","parent","crisis"],child:["child"],fallen:["fallen"],pow:["pow"],missing:["missing"],vuln:["vuln"],other:["other"]};
+const FGL={fam:"Родини військовослужбовців",child:"Діти військових",fallen:"Родини загиблих",pow:"Родини полонених",missing:"Родини зниклих безвісти",vuln:"Вразливі групи населення",other:"Інші цільові групи"};
+const AP={ngo:"Громадська організація",nonprofit:"Неприбуткова організація",coalition:"Коаліція громадських організацій",partner:"Організація у партнерстві з іншими заявниками"};
+const FT={project:"Проєктний грант",institutional:"Інституційний грант",operational:"Операційна підтримка",humanitarian:"Гуманітарне фінансування",services:"Фінансування соціальних послуг",partner:"Партнерське фінансування",research:"Дослідницький грант"};
+const GEO={ua:"Україна",intl:"Міжнародні конкурси, доступні українським ГО",oblast:"Конкретні області",consortium:"Міжнародні партнерські консорціуми"};
+const STATUS={open:"Прийом заявок відкритий",preview:"Попередній анонс",expected:"Очікується відкриття",rolling:"Постійний прийом заявок"};
+const STS={open:"Відкритий",preview:"Анонс",expected:"Очікується",rolling:"Постійний"};
+const AMT={lt5:"До 5 000 євро",b5:"5 000–20 000 євро",b20:"20 000–50 000 євро",b50:"50 000–100 000 євро",gt100:"Понад 100 000 євро",na:"Не зазначено"};
+const BANDS={lt5:[0,5000],b5:[5000,20000],b20:[20000,50000],b50:[50000,100000],gt100:[100000,Infinity]};
+const REL={direct:"Пряма відповідність",high:"Висока відповідність",pot:"Потенційна відповідність",low:"Нижче порога (лише за ключовим словом чи нижчим порогом)"};
+const RELS={direct:"Пряма",high:"Висока",pot:"Потенційна",low:"Нижче порога"};
+const OBLS=["Вінницька","Волинська","Дніпропетровська","Донецька","Житомирська","Закарпатська","Запорізька","Івано-Франківська","Київська","м. Київ","Кіровоградська","Луганська","Львівська","Миколаївська","Одеська","Полтавська","Рівненська","Сумська","Тернопільська","Харківська","Херсонська","Хмельницька","Черкаська","Чернівецька","Чернігівська"];
+const MONTHS=["січень","лютий","березень","квітень","травень","червень","липень","серпень","вересень","жовтень","листопад","грудень"];
+
+const COLS=[
+ {k:"week",n:"Терміново",note:"до 7 днів",c:"--hot",f:x=>x!=null&&x<=7},
+ {k:"month",n:"Цього місяця",note:"8–30 днів",c:"--warm",f:x=>x!=null&&x>7&&x<=30},
+ {k:"two",n:"Наступні два місяці",note:"31–75 днів",c:"--stamp",f:x=>x!=null&&x>30&&x<=75},
+ {k:"later",n:"Пізніше",note:"понад 75 днів",c:"--calm",f:x=>x!=null&&x>75},
+ {k:"open",n:"Без дедлайну",note:"постійний прийом або дата ще не оголошена",c:"--ink-2",f:x=>x==null}
+];
+
+/* ---------- дані: знімок на 30.11.2026, лише те, що прочитано на сторінках ---------- */
+const FALLBACK=[
+{id:"navkolo-zhyttia",title:"Навколо життя. Навколо думок (друга хвиля)",
+ donor:"Об'єднаний фонд ментального здоров'я та психосоціальної підтримки · адмініструє ІСАР «Єднання»",
+ theme:"mhpss",themes2:["psych","civil"],aud:["vuln"],
+ audShort:"Люди, сім'ї та громади, які постраждали від війни; фахівці та ОГС у сфері MHPSS",
+ audText:"Люди, сім'ї та громади, які постраждали від психологічних наслідків війни, а також фахівці й організації у сфері психічного здоров'я та психосоціальної підтримки. Родини військових у конкурсі прямо не названі.",
+ ap:["ngo","nonprofit","coalition","partner"],apState:"confirmed",
+ apText:"Громадські та благодійні організації (місцеві, регіональні, національні), дослідницькі ОГС і консорціуми.",
+ ft:"project",amt:[1250000,2500000,5000000],cur:"UAH",amtShort:"до 5 млн грн",
+ amtText:"Малі до 1 250 000 грн · середні до 2 500 000 грн · стратегічні до 5 000 000 грн; тривалість близько 12 місяців",
+ geo:"ua",geoShort:"Уся Україна",geoText:"Уся Україна: місцеві, регіональні й національні організації",
+ d:"2026-12-15",dText:"15.12.2026, 23:59 за київським часом",status:"open",verified:true,checked:"2026-11-30",
+ link:"https://ednannia.ua/tryvaiut-hrantovi-konkursy/konkurs-navkolo-zhyttia-navkolo-dumok",linkLabel:"Офіційне оголошення · ІСАР «Єднання»",
+ kw:"MHPSS mental health psychosocial support civil society CSO NGO психічне здоров'я психосоціальна суїцид профілактика consortium",
+ legal:["Зареєстрована громадська або благодійна організація","Діяльність у сфері ментального здоров'я або психосоціальної підтримки","Річний бюджет ГО за 2025 рік не менший за 1 250 000 грн (за FAQ, дані агрегатора)","Є політика safeguarding (за FAQ, дані агрегатора)","У правлінні щонайменше три особи (за FAQ, дані агрегатора)","Проєкт не передбачає будівництва, ремонту чи облаштування інтер'єру"],
+ facts:["Прийом заявок на другу хвилю триває до 15.12.2026, 23:59","П'ять пріоритетів: психоедукація й стійкість; професіоналізація сектору; соціальні зв'язки й згуртованість; знання та інструменти; платформи, безпечні простори й локальні осередки турботи","Підтримають до 15 організацій; окрема увага профілактиці суїцидів","Не фінансуються будівельні й ремонтні роботи"],
+ assume:["Вимоги FAQ (бюджет, safeguarding, правління) взято з опису в агрегаторі GetGrant, не з офіційної сторінки","Родини військових прямо не названі: відповідність залежить від того, як сформулювати цільову групу проєкту","Дата засідання журі (20.01.2027) і старт проєктів (березень 2027) — за агрегатором"]},
+
+{id:"org-rozvytok",title:"Гранти на організаційний розвиток ОГС",
+ donor:"ІСАР «Єднання» · відбір щомісяця",
+ theme:"civil",themes2:[],aud:["other"],
+ audShort:"Сама ГО: експертиза, навчання, системи управління й моніторингу",
+ audText:"Сама організація: послуги з організаційного розвитку (експертиза, навчання команди, системи управління). Кінцеві бенефіціари не визначаються.",
+ ap:["ngo","nonprofit"],apState:"check",
+ apText:"Українські ГО й благодійні фонди зі статусом неприбуткової організації (за описом в агрегаторі).",
+ ft:"institutional",amt:[45000],cur:"UAH",amtShort:"до 45 тис. грн",
+ amtText:"Простий грант (1–2 послуги) до 45 000 грн; для складного гранту (3–4 послуги) стелю не вказано",
+ geo:"ua",geoShort:"Уся Україна",geoText:"Уся Україна",
+ d:"2026-12-15",dText:"15.12.2026 — найближчий відбір; комітет засідає щомісяця (наступне засідання 22.12.2026, за агрегатором)",status:"open",verified:false,checked:"2026-11-30",
+ link:"https://ednannia.ua/tryvaiut-hrantovi-konkursy/hrantovyi-konkurs-z-orhanizatsiinoho-rozvytku",linkLabel:"Сторінка конкурсу · ІСАР «Єднання» (не вдалося прочитати)",
+ kw:"capacity building institutional development organisational development розвиток спроможності ГО оргрозвиток CSO core support",
+ legal:["Ознака неприбутковості 0032, 0034, 0036, 0038 або 0048 у Реєстрі неприбуткових організацій","Створено й верифіковано профіль організації на платформі ІСАР «Єднання»","Пройдено самооцінювання й підготовлено План організаційного розвитку","Простий грант: обрано не більше однієї пріоритетної сфери; постачальників обираєте конкурсно","Складний грант: понад 5 років діяльності або річний бюджет понад 10 млн грн"],
+ facts:["Конкурс організаційного розвитку присутній у переліку активних конкурсів на сайті ІСАР «Єднання» (перелік прочитано 30.11.2026)"],
+ assume:["Дедлайн, суми й вимоги взято з опису в агрегаторі GetGrant: сторінку конкурсу на сайті донора прочитати не вдалося","Конкурс може бути безстроковим із щомісячними відборами: уточніть найближчу дату"]},
+
+{id:"platformy",title:"Платформи співпраці громадянського суспільства (друга хвиля)",
+ donor:"ІСАР «Єднання»",
+ theme:"civil",themes2:[],aud:["other"],
+ audShort:"ГО, що будують платформи співпраці; бенефіціарів у джерелі не визначено",
+ audText:"Громадські організації, що створюють платформи співпраці. Цільові групи в доступному описі не названі.",
+ ap:["ngo"],apState:"check",
+ apText:"Громадські організації (за описом в агрегаторі); участь коаліцій потребує перевірки.",
+ ft:"project",amt:[1000000],cur:"UAH",amtShort:"до 1 млн грн",
+ amtText:"До 1 000 000 грн (за агрегатором)",
+ geo:"ua",geoShort:"Уся Україна",geoText:"Не уточнено в джерелі; імовірно, уся Україна",
+ d:"2026-12-28",dText:"28.12.2026 (за агрегатором); заявки розглядають у міру надходження",status:"open",verified:false,checked:"2026-11-30",
+ link:"https://ednannia.ua/tryvaiut-hrantovi-konkursy/platformy-spivpratsi-hromsuspilstva",linkLabel:"Сторінка конкурсу · ІСАР «Єднання» (не вдалося прочитати)",
+ kw:"coalitions partnerships cooperation platforms civil society CSO коаліції партнерства платформи співпраці",
+ legal:["Тип заявника, партнери й співфінансування не підтверджені джерелом: перевірте в оголошенні","Тематика платформи відповідає діяльності вашої ГО"],
+ facts:["У переліку активних конкурсів ІСАР «Єднання» позначено, що відкрито другу хвилю (30.11.2026)"],
+ assume:["Дедлайн, суму й тип заявника взято з агрегатора, не з сайту донора","Тип фінансування вказано як проєктний: це припущення"]},
+
+{id:"hotuisia",title:"Готуйся! Грант для ОГС",
+ donor:"Фонд «Аскольд і Дір» у межах проєкту ІСАР «Єднання» (за підтримки Норвегії та Швеції)",
+ theme:"civil",themes2:["humanitarian"],aud:["other"],
+ audShort:"ОГС: стійкість організації в надзвичайних ситуаціях",
+ audText:"Громадські організації; підготовка до надзвичайних ситуацій і стійкість. Кінцеві бенефіціари не визначаються.",
+ ap:["ngo"],apState:"check",
+ apText:"Організації громадянського суспільства (за описом в агрегаторі).",
+ ft:"operational",amt:[400000,600000,1000000],cur:"UAH",amtShort:"до 1 млн грн",
+ amtText:"До 1 000 000 грн; типові суми 400 000–600 000 грн (за агрегатором)",
+ geo:"ua",geoShort:"Уся Україна",geoText:"Не уточнено в джерелі; імовірно, уся Україна",
+ d:null,dText:"Постійний прийом заявок",status:"rolling",verified:false,checked:"2026-11-30",
+ link:"https://ednannia.ua/tryvaiut-hrantovi-konkursy/hotuisia",linkLabel:"Сторінка конкурсу · ІСАР «Єднання» (не вдалося прочитати)",
+ kw:"resilience emergency preparedness civil society CSO core support flexible funding стійкість готовність надзвичайні ситуації",
+ legal:["Вимоги до ГО й дозволені витрати не підтверджені джерелом: перевірте в оголошенні"],
+ facts:["Конкурс «Готуйся!» є в переліку активних конкурсів ІСАР «Єднання» (30.11.2026)"],
+ assume:["Постійний прийом, суми й тип заявника взято з агрегатора","Тип фінансування «операційна підтримка» — припущення за описом"]},
+
+{id:"advocacy-bez-mezh",title:"Адвокація без меж: посилюємо голос України (шоста хвиля)",
+ donor:"ІСАР «Єднання» · Фонд «Аскольд і Дір»",
+ theme:"civil",themes2:["advocacy"],aud:["other"],
+ audShort:"Міжнародна адвокація: ГО, що представляють інтереси України",
+ audText:"Організації, що ведуть міжнародну адвокацію. Бенефіціарні групи не визначені.",
+ ap:["ngo"],apState:"check",
+ apText:"Громадські організації (за описом в агрегаторі).",
+ ft:"project",amt:[400000],cur:"UAH",amtShort:"до 400 тис. грн",
+ amtText:"Більшість проєктів до 400 000 грн (за агрегатором)",
+ geo:"intl",geoShort:"Міжнародна адвокація",geoText:"Міжнародні адвокаційні проєкти, доступні українським ГО",
+ d:"2027-02-01",dText:"01.02.2027 (за агрегатором); для окремого напряму — 30.11.2026",status:"open",verified:false,checked:"2026-11-30",
+ link:"https://ednannia.ua/tryvaiut-hrantovi-konkursy/konkurs-hrantiv-advokatsiia-bez-mezh",linkLabel:"Сторінка конкурсу · ІСАР «Єднання» (не вдалося прочитати)",
+ kw:"advocacy human rights international research адвокація права людини дослідження",
+ legal:["Номер хвилі й дедлайн: на різних сторінках вказано по-різному, звірте в оголошенні","Тематика проєкту відповідає міжнародній адвокації"],
+ facts:["Шоста хвиля конкурсу позначена активною у переліку ІСАР «Єднання» (30.11.2026)"],
+ assume:["Дедлайн, суму й умови взято з агрегатора","Окремий напряв конкурсу закривається 30.11.2026, у день знімка"]},
+
+{id:"ned",title:"Грантова програма NED для ГО",
+ donor:"National Endowment for Democracy (NED)",
+ theme:"civil",themes2:["advocacy"],aud:["other"],
+ audShort:"Незалежні місцеві організації: права людини, прозорість, розвиток громадянського суспільства",
+ audText:"Незалежні місцеві організації у сферах прав людини, медіа, прозорості й розвитку громадянського суспільства.",
+ ap:["ngo"],apState:"check",
+ apText:"Незалежні місцеві організації; подання через онлайн-портал NED (за агрегатором).",
+ ft:"project",amt:[],cur:"EUR",amtShort:"не зазначено",
+ amtText:"Розмір у джерелі не зазначено",
+ geo:"intl",geoShort:"Міжнародний донор",geoText:"Міжнародна програма, доступна українським організаціям",
+ d:"2027-01-27",dText:"27.01.2027 (за агрегатором)",status:"open",verified:false,checked:"2026-11-30",
+ link:"https://getgrant.ua/en/grants-and-funding/ned-grants-for-ngos-2027/",linkLabel:"Картка в агрегаторі GetGrant (не першоджерело)",
+ kw:"human rights civil society democracy NGO CSO права людини демократія",
+ legal:["Вимоги до «незалежних місцевих організацій» і реєстрації: перевірте на порталі NED","Проєкт належить до пріоритетів NED (права людини, медіа, прозорість, громадянське суспільство)"],
+ facts:["Конкурс присутній у добірці агрегатора, станом на 30.11.2026 відкритий"],
+ assume:["Усі умови взято з агрегатора: офіційну сторінку NED не перевірено","Тип фінансування вказано як проєктний: це припущення"]},
+
+{id:"isf-camps",title:"Табори й ретрити для родин ветеранів і військових (наступний раунд)",
+ donor:"Міжнародний фонд Солідарності, представництво в Україні · програма PRO_MentalHealth (фінансує ЄС)",
+ theme:"family",themes2:["psych","mhpss"],aud:["fam","fallen","pow","missing"],
+ audShort:"Родини ветеранів і військових, загиблих, полонених і зниклих безвісти",
+ audText:"У попередньому раунді: родини ветеранів, ветеранок і військових; родини загиблих Захисників; родини військовополонених і зниклих безвісти.",
+ ap:["ngo","nonprofit"],apState:"check",
+ apText:"У попередньому раунді подавали неприбуткові громадські організації; умови нового раунду не оголошено.",
+ ft:"services",amt:[1500000,7500000],cur:"UAH",amtShort:"раніше 1,5–7,5 млн грн",
+ amtText:"Попередній раунд: від 1 500 000 до 7 500 000 грн. Параметри нового раунду не оголошено.",
+ geo:"ua",geoShort:"Уся Україна",geoText:"Не уточнено для нового раунду",
+ d:null,dText:"Дату не оголошено. Попередній раунд закрився 06.02.2026",status:"expected",verified:false,checked:"2026-11-30",
+ link:"https://solidarityfund.org.ua/novyny/",linkLabel:"Новини фонду, де анонсують раунди (сторінку не перевірено)",
+ kw:"MHPSS families veterans camps retreats rehabilitation psychosocial prisoners missing fallen табори ретрити родини ветеранів реабілітація",
+ legal:["Нові умови раунду не оголошено: після відкриття звірте тип заявника, досвід і бюджет","Активності відповідають формату таборів і ретритів"],
+ facts:["Попередній раунд (дедлайн 06.02.2026) прийматиме заявки від неприбуткових ГО, закритий; наступний раунд, за даними агрегатора, буде анонсовано на сайті фонду"],
+ assume:["Суми й цільові групи узято з попереднього раунду: вони можуть змінитися","Сторінку фонду прочитати не вдалося, дані з агрегатора GetGrant"]},
+
+{"id": "mnozhyna-resilience", "title": "Фундація Множина: відкритий конкурс, лот «Життєстійкість» (Резилієнс)", "donor": "Фундація Множина (благодійна організація)", "theme": "family", "themes2": ["psych", "mhpss", "vetpolicy", "civil"], "aud": ["fam", "pow", "missing", "vuln"], "audShort": "Ветерани та їхні родини, колишні полонені, родини зниклих безвісти, спільноти", "audText": "Науково обґрунтована реабілітація й відновлення ветеранів, родин, колишніх полонених і родин зниклих безвісти; інституціоналізація послуг і розвиток громад; співпраця ветеранів і цивільних; позашкільні програми для молоді з наставниками-ветеранами.", "ap": ["ngo", "nonprofit"], "apState": "confirmed", "apText": "Зареєстровані неприбуткові громадські об'єднання й благодійні організації з Реєстру неприбуткових установ, зареєстровані на підконтрольній Україні території. Одна організація подає одну концепцію на один лот.", "ft": "project", "amt": [750000, 2500000], "cur": "UAH", "amtShort": "750 тис.–2,5 млн грн", "amtText": "Від 750 000 до 2 500 000 грн, у середньому 1,5 млн; бюджет лота 23 млн грн, 10–15 проєктів, 3–18 місяців. ГО, зареєстрована менш ніж рік тому або без грантових проєктів за три роки, може просити до 1 млн грн", "geo": "ua", "geoShort": "Уся Україна", "geoText": "Уся Україна, з особливою увагою до територій, постраждалих від війни, зокрема Лівобережжя", "d": "2026-12-06", "dText": "06.12.2026, 23:59 за київським часом: перший етап, концепції через систему Good Grants. Повні заявки за запрошенням, орієнтовно 05.03.2027", "status": "open", "verified": true, "checked": "2026-12-01", "link": "https://mnozhyna.foundation/opportunities/vidkrytyi-konkurs-hrantiv-fundatsii-mnozhyna/", "linkLabel": "Офіційне оголошення · Фундація Множина", "kw": "resilience резилієнс життєстійкість veterans families POW missing rehabilitation reintegration ветерани родини полонені зниклі безвісти реабілітація", "legal": ["Неприбуткове громадське об'єднання або благодійна організація з Реєстру неприбуткових установ", "Реєстрація на підконтрольній Україні території, юридична адреса не в окупації й не на лінії розмежування", "Одна концепція на один лот від організації", "Діяльність відповідає програмам фундації (лот «Життєстійкість»)", "Проєкт не передбачає інституційної підтримки чи інфраструктури; операційні витрати лише в межах проєкту", "Старт проєкту не раніше липня 2027, завершення не пізніше кінця 2028"], "facts": ["Прийом концепцій відкритий до 06.12.2026, 23:59 (сторінка опублікована 16.11.2026)", "Лот «Життєстійкість»: 23 млн грн, гранти 750 тис.–2,5 млн грн, 10–15 проєктів", "Двоетапний відбір: результати концепцій близько 05.02.2027, повні заявки за запрошенням близько 05.03.2027, фінальні результати близько 18.06.2027", "Інституційна підтримка й інфраструктурні проєкти не фінансуються"], "assume": ["Конкретні напрями вашої ГО треба зіставити з пріоритетами лота: індекс не заміняє перевірки умов", "Ліміт 1 млн грн діє для нових організацій або без грантового досвіду за три роки"]},
+/* нижче порога: у згорнутому списку, якщо немає ключового слова */
+{"id": "zmina", "title": "ZMINA:Resilience: міжнародний показ спільних проєктів", "donor": "IZOLYATSIA Foundation, Malý Berlín, Trans Europe Halles · Creative Europe", "theme": "culture", "themes2": ["civil"], "aud": ["other"], "audShort": "Спільні творчі проєкти про стійкість для ширших аудиторій і локальних спільнот", "audText": "Спільно створені культурні й мистецькі проєкти про стійкість, які показують в Україні та інших країнах Creative Europe. Цільові групи на сторінці визначено лише як ширші аудиторії та локальні спільноти. Родини військових не згадані.", "ap": ["partner"], "apState": "check", "apText": "Культурні й мистецькі організації. Заявка від партнерства щонайменше двох організацій із двох країн, одна з них в Україні. Чи можуть подаватися ГО з іншим профілем, на сторінці не сказано.", "ft": "partner", "amt": [50000], "cur": "EUR", "amtShort": "до 50 тис. €", "amtText": "До 50 000 €, до 90% витрат; решту 10% потрібно покрити готівкою. Бюджет напряму 950 000 €, очікується 19–25 грантів", "geo": "consortium", "consortium": true, "geoShort": "Україна + країни Creative Europe", "geoText": "Україна та щонайменше одна інша країна Creative Europe; територія під контролем уряду України", "d": "2026-12-14", "dText": "14.12.2026 — найближчий раунд (за описом платформи); далі 15.03.2027, 14.06.2027, 15.10.2027", "status": "open", "verified": true, "checked": "2026-12-01", "link": "https://izolyatsia.org/en/project/zmina-resilience/zmina-resilience-showcasing-1/", "linkLabel": "Офіційна сторінка · IZOLYATSIA", "kw": "resilience culture arts creative europe international cooperation резилієнс культура мистецтво", "legal": ["Заявник: культурна або мистецька організація (юридична особа). Для ГО з іншим профілем це треба уточнити в донора", "Партнерство щонайменше з двома організаціями з двох країн, одна з них в Україні", "Готівкове співфінансування щонайменше 10%", "Щонайменше шість публічних заходів, не менше трьох у кожній країні-учасниці", "Заходи не відбуваються в домашньому місті заявника чи партнера", "Тривалість проєкту до 7 місяців; витрати до підписання договору не покриваються"], "facts": ["Напрям відкритий, раунди кожні 3–4 місяці (сторінка IZOLYATSIA від 16.06.2026)", "Грант до 50 000 €, до 90% витрат; 10% готівкою", "Заявка від партнерства з ≥2 організацій із ≥2 країн; усі креативні сектори, крім аудіовізуального"], "assume": ["Дати раундів (14.12.2026, 15.03.2027, 14.06.2027, 15.10.2027) взято з опису платформи через агрегатор: на сторінці IZOLYATSIA конкретних дат немає", "Родини військових і психосоціальна підтримка в конкурсі не згадані: доречний лише для творчих проєктів про стійкість", "Чи може ГО без культурного профілю бути заявником, не підтверджено"]},
+{id:"youth-climate",title:"Youth Acts for Climate",donor:"GEF Small Grants Programme",theme:"other",themes2:[],aud:["other"],audShort:"Молодіжні кліматичні ініціативи",audText:"Молодіжні кліматичні ініціативи.",ap:["ngo"],apState:"check",apText:"Молодіжні ініціативи.",ft:"project",amt:[200000],cur:"UAH",amtShort:"до 200 тис. грн",amtText:"До 200 000 грн",geo:"ua",geoShort:"Україна",geoText:"Україна",d:"2026-12-20",dText:"20.12.2026",status:"open",verified:false,checked:"2026-11-30",link:"https://getgrant.ua/en/grants-and-funding/youth-acts-for-climate/",linkLabel:"Картка в агрегаторі GetGrant",kw:"climate youth",legal:[],facts:[],assume:[]},
+{id:"civicus",title:"CIVICUS Digital Resilience Grants",donor:"CIVICUS · Digital Democracy Initiative",theme:"other",themes2:[],aud:["other"],audShort:"Організації, що шукають підтримки цифрової стійкості",audText:"Організації, що шукають підтримки цифрової стійкості.",ap:["ngo"],apState:"check",apText:"Одна організація або спільна заявка.",ft:"project",amt:[10000],cur:"USD",amtShort:"до 10 тис. $",amtText:"До 10 000 $ (до 20 000 $ для спільної заявки)",geo:"intl",geoShort:"Міжнародний",geoText:"Міжнародний",d:null,dText:"Постійний прийом",status:"rolling",verified:false,checked:"2026-11-30",link:"https://getgrant.ua/en/grants-and-funding/civicus-digital-resiliency-grants/",linkLabel:"Картка в агрегаторі GetGrant",kw:"digital resilience",legal:[],facts:[],assume:[]},
+{id:"visegrad",title:"Visegrad+ Grants",donor:"International Visegrad Fund",theme:"other",themes2:[],aud:["other"],audShort:"Великі партнерські проєкти у країнах Східного партнерства",audText:"Великі партнерські проєкти у країнах Східного партнерства та Західних Балканів.",ap:["partner"],apState:"check",apText:"Партнерські проєкти.",ft:"partner",amt:[],cur:"EUR",amtShort:"не зазначено",amtText:"Не зазначено",geo:"consortium",consortium:true,geoShort:"Партнерські проєкти",geoText:"Партнерські проєкти",d:"2027-02-01",dText:"01.02.2027",status:"open",verified:false,checked:"2026-11-30",link:"https://getgrant.ua/en/grants-and-funding/visegrad-plus-grants-european-integration-2026/",linkLabel:"Картка в агрегаторі GetGrant",kw:"european integration partnership",legal:[],facts:[],assume:[]}
+];
+
+const FB_EXCLUDED=[
+ {t:"ВАРТО: ЄДНАННЯ 2.0",r:"Завершений (прийом до 20.02.2025). Фінансував лише професійне навчання, без психологічної допомоги.",u:"https://veteranfund.com.ua/contests/varto-yednannya-2-0/"},
+ {t:"Варто: шлях відновлення",r:"Завершений (прийом 24.07–09.08.2024).",u:"https://veteranfund.com.ua/contests/varto-shlyakh-vidnovlennya/"},
+ {t:"Тримаймо стрій, п'ята хвиля (МФ «Відродження»)",r:"Завершений (дедлайн 03.04.2026).",u:"https://www.irf.ua/contest/konkurs-na-pidtrymku-veteranskyh-inicziatyv-trymajmo-strij-pyata-hvylya/"},
+ {t:"Грантовий фонд для підтримки механізму з питань зниклих безвісти (ФПСУ)",r:"Завершений (дедлайн 17.08.2023). Тематично дуже близький: варто стежити за новими раундами.",u:"https://gurt.org.ua/news/grants/89150/"},
+ {t:"Конкурс інституційної підтримки ОГС (реформи, безпека, права людини), ІСАР «Єднання»",r:"Дедлайн минув 19.10.2026.",u:"https://ednannia.ua/tryvaiut-hrantovi-konkursy/instytutsiina-pidtrymka"},
+ {t:"EU4CSOs (Ukraine Facility)",r:"Дедлайн концепт-нот минув 29.01.2026; потрібен консорціум із трьох організацій.",u:"https://chaszmin.com.ua/do-2-500-000-yevro-granty-dlya-gromadskyh-organizatsij-eu4csos-ukraine-facility/"},
+ {t:"Соціально-психологічна реабілітація ветеранів і родин (Івано-Франківська ОДА)",r:"Лише для ГО Івано-Франківської області; на сторінці суперечливі дати, є списки переможців, тож, імовірно, завершений.",u:"https://grants.vzaemo.diia.gov.ua/contests/a47677d0-9bd6-11f1-9883-b14339331a7b"},
+ {t:"Табори й ретрити для родин ветеранів: раунд 2026",r:"Закрито 06.02.2026; наступний раунд винесено на дошку зі статусом «Очікується».",u:"https://getgrant.ua/en/grants-and-funding/6352/"},
+ {"t": "Конкурс грантів Фундації Множина, перший раунд (4 лоти)", "r": "Завершений (дедлайн 17.05.2026). Новий відкритий конкурс із лотом «Життєстійкість» уже на дошці.", "u": "https://mnozhyna.foundation/opportunities/grant-competition/"},
+ {"t": "ZMINA:Resilience: Seed funding для міжнародної співпраці", "r": "Завершений (дедлайн 05.12.2025); лише для культурних і мистецьких організацій. Напрям показу (Showcasing) відкритий і є на дошці.", "u": "https://platform.izolyatsia.org/en/contest/zrs-seedfunding"}
+];
+
+const FB_QUEUE=[
+ {t:"РОСТИ: розвиток спільнот з турботою про людей (друга хвиля), ІСАР «Єднання»",r:"Позначений активним, дедлайн і умови не прочитано.",u:"https://ednannia.ua/tryvaiut-hrantovi-konkursy/13507-hrantovyi-konkurs-rosty-rozvytok-ta-onovlennia-spilnot-z-turbotoiu-pro-liudei-druha-khvylia"},
+ {t:"Назустріч життю: країна в дії (третя хвиля), ІСАР «Єднання»",r:"Позначений активним, дедлайн і умови не прочитано.",u:"https://ednannia.ua/tryvaiut-hrantovi-konkursy/nazustrich-zhyttiu-kraina-v-dii"},
+ {t:"Єднання для громади (третя хвиля), ІСАР «Єднання»",r:"Проєктні гранти; дедлайн і умови не прочитано.",u:"https://ednannia.ua/tryvaiut-hrantovi-konkursy/konkurs-proiektnykh-hrantiv"},
+ {t:"Грант для НГО на розвиток ветеранських програм у громадах (Український ветеранський фонд)",r:"Публікація від квітня 2026; чи конкурс ще відкритий, не перевірено.",u:"https://ngo.com.ua/2026/04/04/grant-dlya-ngo-na-rozvytok-veteranskyh-program-u-gromadah-novi-mozhlyvosti-pidtrymky-vid-ukrayinskyj-veteranskyj-fond/"},
+ {t:"Rада Європи: гранти для фахівців MHPSS",r:"Знайдено в пошуку, умови й дати не читалися.",u:"https://www.coe.int/uk/web/kyiv/-/competition-for-grants-to-support-mental-health-and-psychosocial-support-mhpss-professionals"},
+ {t:"UK ISF: Support for Veterans' Affairs in Ukraine",r:"Публікація від 20.04.2026; імовірно, вже закритий.",u:"https://news.fundsforngos.org/2026/04/20/call-for-proposals-uk-isf-support-for-veterans-affairs-in-ukraine/"},
+ {t:"IREX: Creating Pathways for Veterans in Public Service",r:"Потрібна перевірка статусу й типу заявника.",u:"https://getgrant.ua/en/grants-and-funding/irex-grant-veterans-public-service-ukraine-2026/"},
+ {t:"fundsforNGOs: Preventing Burnout in Social Service Workers (Ukraine)",r:"Агрегатор, дати не читалися.",u:"https://www2.fundsforngos.org/social-service/call-for-projects-preventing-burnout-in-social-service-workers-ukraine/amp/"},
+ {t:"fundsforNGOs: Strengthening Local Services for Vulnerable Communities (Ukraine)",r:"Агрегатор, дати не читалися.",u:"https://www2.fundsforngos.org/community-development-2/open-call-strengthening-local-services-for-vulnerable-communities-ukraine/"},
+ {t:"fundsforNGOs: Community-driven MHPSS for Children Affected by Conflict",r:"Агрегатор, дати не читалися.",u:"https://www2.fundsforngos.org/children/call-for-proposals-community-driven-mhpss-for-children-affected-by-conflict/"}
+];
+
+/* Робочі набори: спочатку вбудований знімок, потім їх замінюють дані з бази артефакта (колекції grants, lists, документ meta/info) */
+let BASE=FALLBACK,EXCLUDED=FB_EXCLUDED,QUEUE=FB_QUEUE;
+
+/* ---------- утиліти й сховище ---------- */
+const $=id=>document.getElementById(id);
+const today=new Date(); today.setHours(0,0,0,0);
+function daysLeft(g){ if(!g.d) return null; const [y,m,d]=g.d.split("-").map(Number); return Math.round((new Date(y,m-1,d)-today)/864e5); }
+const fmt=d=>{const [y,m,dd]=d.split("-");return `${dd}.${m}.${y}`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function ld(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def}catch(e){return def}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+let stars=new Set(ld("gd2-stars",[]));
+let legalDone=ld("gd2-legal",{});
+let USER=ld("gd2-user",[]);
+let ORDER=ld("gd2-order",{});
+if(!ORDER||typeof ORDER!=="object"||Array.isArray(ORDER))ORDER={};
+/* ручний порядок карток: для кожної колонки список id; нові картки (яких немає у списку) стоять угорі за індексом */
+function applyOrder(k,items){
+ const o=ORDER[k]||[];
+ return items.slice().sort((a,b)=>{
+  const ia=o.indexOf(a.id),ib=o.indexOf(b.id);
+  if(ia<0&&ib<0)return b.sc.total-a.sc.total||(a.days??1e9)-(b.days??1e9);
+  if(ia<0)return -1;if(ib<0)return 1;return ia-ib;
+ });
+}
+function colIds(k){return [...document.querySelectorAll(`.col[data-k="${k}"] .cardwrap`)].map(w=>w.dataset.id)}
+function saveOrder(k,visible){
+ const old=ORDER[k]||[];
+ ORDER[k]=visible.concat(old.filter(i=>!visible.includes(i)));
+ sv("gd2-order",ORDER);render();
+}
+function moveBy(k,id,d){
+ const ids=colIds(k),i=ids.indexOf(id),j=i+d;
+ if(i<0||j<0||j>=ids.length)return;
+ ids.splice(i,1);ids.splice(j,0,id);
+ saveOrder(k,ids);
+ const w=document.querySelector(`.cardwrap[data-id="${id}"]`);
+ if(w){const b=w.querySelector(`[data-mv="${d}"]:not([disabled])`)||w.querySelector(".mvb:not([disabled])");if(b)b.focus()}
+}
+let RATE=Object.assign({uah:48,usd:1.15},ld("gd2-rate",{}));
+const P0={groups:["fam","spouse","child","parent","fallen","pow","missing","crisis","vuln"],custom:[],themes:["psych","mhpss","family","civil","advocacy","culture"],ap:["ngo","nonprofit","partner"],ft:["project","institutional","operational","services","partner"],region:"",threshold:50,always:["резилієнс","життєстійкість","zmina","множина"]};
+let PROF=Object.assign({},P0,ld("gd2-profile",{}));
+
+const DEF={q:"",geo:"",obl:"",ap:"",theme:"",grp:"",ft:"",amt:"",st:"",rel:"",from:"",to:"",open:true,ok:false,star:false};
+let state=Object.assign({},DEF);
+
+/* ---------- індекс відповідності ---------- */
+function score(g,P){
+ const parts=[];
+ const gk=g.aud||[];
+ const hay=(g.title+" "+(g.audText||"")).toLowerCase();
+ const hit=gk.filter(k=>P.groups.includes(k)&&k!=="vuln"&&k!=="other");
+ const cust=P.custom.filter(c=>c&&hay.includes(c.toLowerCase()));
+ const mc=hit.length+cust.length;
+ let a=0,aw="";
+ if(mc>0){a=Math.min(30,18+mc*4);aw=`У конкурсі прямо названо: ${hit.map(k=>GROUPS[k].toLowerCase()).concat(cust).join("; ")}`}
+ else if(gk.includes("vuln")&&P.groups.includes("vuln")){a=14;aw="Вразливі групи населення: серед них можуть бути родини військових, але прямо їх не названо"}
+ else if(gk.includes("other")){a=8;aw="Цільова група — інша (ГО, фахівці, організації): підходить для розвитку ГО, але не для безпосередньої роботи з родинами"}
+ else aw="Збігів із цільовими групами профілю немає";
+ parts.push({k:"Цільова аудиторія",max:30,pts:a,why:aw});
+ let t=0,tw="";
+ if(P.themes.includes(g.theme)){t=25;tw=`Основний напрям «${THEMES[g.theme].n}» входить до пріоритетів профілю`}
+ else if((g.themes2||[]).some(x=>P.themes.includes(x))){t=14;tw=`Суміжний напрям: ${(g.themes2||[]).filter(x=>P.themes.includes(x)).map(x=>THEMES[x].n.toLowerCase()).join(", ")}`}
+ else tw=`Напрям «${THEMES[g.theme].n}» не входить до пріоритетів профілю`;
+ parts.push({k:"Тематичні напрями",max:25,pts:t,why:tw});
+ const inter=g.ap.filter(x=>P.ap.includes(x));
+ let p=0,pw="";
+ if(inter.length){ if(g.apState==="confirmed"){p=20;pw="Тип заявника підтверджено на сторінці донора"} else {p=12;pw="Тип заявника збігається, але підтверджений лише вторинним джерелом або припущенням"} }
+ else pw="Тип заявника не збігається з профілем";
+ parts.push({k:"Тип заявника",max:20,pts:p,why:pw});
+ const f=P.ft.includes(g.ft)?15:5;
+ parts.push({k:"Тип фінансування",max:15,pts:f,why:P.ft.includes(g.ft)?`«${FT[g.ft]}» входить до форматів профілю`:`«${FT[g.ft]}» поза форматами профілю`});
+ let ge=0,gw="";
+ if(g.geo==="ua"){ge=10;gw="Діє в Україні"}
+ else if(g.geo==="intl"||g.geo==="consortium"){ge=8;gw="Міжнародна програма, доступна українським ГО"}
+ else if(g.geo==="oblast"){ if(P.region&&(g.oblasts||[]).includes(P.region)){ge=10;gw="Область збігається з областю ГО"} else if(!P.region){ge=4;gw="Область ГО у профілі не вказана"} else {ge=0;gw="Конкурс для іншої області"}}
+ parts.push({k:"Географія",max:10,pts:ge,why:gw});
+ const total=parts.reduce((s,x)=>s+x.pts,0);
+ const cat=total>=85?"direct":total>=70?"high":total>=50?"pot":"low";
+ return {total,parts,cat};
+}
+const toEur=(v,c)=>c==="EUR"?v:c==="UAH"?v/RATE.uah:v/RATE.usd;
+function amtMatch(g,b){
+ if(b==="na") return !g.amt||!g.amt.length;
+ if(!g.amt||!g.amt.length) return false;
+ const [lo,hi]=BANDS[b];
+ return g.amt.some(v=>{const e=toEur(v,g.cur);return e>=lo&&e<hi});
+}
+function eurText(g){
+ if(!g.amt||!g.amt.length) return "";
+ const a=g.amt.map(v=>toEur(v,g.cur)),mn=Math.min(...a),mx=Math.max(...a);
+ const f=n=>Math.round(n/100)*100;
+ const nf=new Intl.NumberFormat("uk-UA");
+ return mn===mx?`≈ ${nf.format(f(mx))} €`:`≈ ${nf.format(f(mn))}–${nf.format(f(mx))} €`;
+}
+function allGrants(){return BASE.concat(USER)}
+const forced=g=>{const h=(g.title+" "+g.donor+" "+(g.kw||"")).toLowerCase();return (PROF.always||[]).some(k=>k&&h.includes(String(k).toLowerCase()))};
+const THR=()=>Number(PROF.threshold)||50;
+const onBoard=g=>g.sc.total>=THR()||g.force;
+function enrich(){return allGrants().map(g=>Object.assign({},g,{days:daysLeft(g),sc:score(g,PROF),force:forced(g)}))}
+
+/* ---------- фільтри ---------- */
+function fill(el,opts){el.innerHTML=opts.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join("")}
+const opt=(all,obj)=>[["",all]].concat(Object.entries(obj));
+fill($("fGeo"),opt("Усі",GEO));
+fill($("fObl"),[["","Усі області"]].concat(OBLS.map(o=>[o,o])));
+fill($("fAp"),opt("Усі",AP));
+fill($("fTh"),[["","Усі напрями"]].concat(Object.entries(THEMES).filter(([k])=>k!=="other").map(([k,v])=>[k,v.n])));
+fill($("fGr"),opt("Усі",FGL));
+fill($("fFt"),opt("Усі",FT));
+fill($("fAmt"),opt("Будь-який",AMT));
+fill($("fSt"),opt("Усі",STATUS));
+fill($("fRel"),opt("Усі на дошці",REL));
+const SEL={geo:"fGeo",obl:"fObl",ap:"fAp",theme:"fTh",grp:"fGr",ft:"fFt",amt:"fAmt",st:"fSt",rel:"fRel"};
+Object.entries(SEL).forEach(([k,id])=>$(id).addEventListener("change",e=>{state[k]=e.target.value;render()}));
+$("q").addEventListener("input",e=>{state.q=e.target.value.trim();render()});
+$("fFrom").addEventListener("change",e=>{state.from=e.target.value;render()});
+$("fTo").addEventListener("change",e=>{state.to=e.target.value;render()});
+$("fOpen").addEventListener("change",e=>{state.open=e.target.checked;render()});
+$("fOk").addEventListener("change",e=>{state.ok=e.target.checked;render()});
+$("fStar").addEventListener("change",e=>{state.star=e.target.checked;render()});
+$("fReset").addEventListener("click",()=>{state=Object.assign({},DEF);sync();render()});
+function sync(){
+ Object.entries(SEL).forEach(([k,id])=>{$(id).value=state[k]});
+ $("q").value=state.q;$("fFrom").value=state.from;$("fTo").value=state.to;
+ $("fOpen").checked=state.open;$("fOk").checked=state.ok;$("fStar").checked=state.star;
+}
+function pass(g){
+ const s=state;
+ if(s.q){const h=(g.title+" "+g.donor+" "+g.audText+" "+(g.kw||"")+" "+THEMES[g.theme].n).toLowerCase();
+  if(!s.q.toLowerCase().split(/\s+/).every(w=>h.includes(w)))return false}
+ if(s.geo){ if(s.geo==="consortium"){ if(!g.consortium&&g.geo!=="consortium")return false } else if(g.geo!==s.geo)return false }
+ if(s.geo==="oblast"&&s.obl&&!(g.oblasts||[]).includes(s.obl))return false;
+ if(s.ap&&!g.ap.includes(s.ap))return false;
+ if(s.theme&&g.theme!==s.theme&&!(g.themes2||[]).includes(s.theme))return false;
+ if(s.grp&&!FG[s.grp].some(k=>g.aud.includes(k)))return false;
+ if(s.ft&&g.ft!==s.ft)return false;
+ if(s.amt&&!amtMatch(g,s.amt))return false;
+ if(s.st&&g.status!==s.st)return false;
+ if(s.rel&&g.sc.cat!==s.rel)return false;
+ if(s.ok&&!g.verified)return false;
+ if(s.star&&!stars.has(g.id))return false;
+ if(g.days==null){ if(!s.open)return false }
+ else { if(s.from&&g.d<s.from)return false; if(s.to&&g.d>s.to)return false }
+ return true;
+}
+
+/* ---------- картки ---------- */
+function stampStyle(x,exp){
+ if(x==null) return exp?"--stc:var(--stamp);--stbg:var(--stamp-soft)":"--stc:var(--ink-2);--stbg:var(--sheet)";
+ if(x<=7) return "--stc:var(--hot);--stbg:var(--hot-soft)";
+ if(x<=30) return "--stc:var(--warm);--stbg:var(--warm-soft)";
+ if(x<=75) return "--stc:var(--stamp);--stbg:var(--stamp-soft)";
+ return "--stc:var(--calm);--stbg:var(--calm-soft)";
+}
+function legalCount(g){
+ const done=legalDone[g.id]||[];
+ return {n:done.filter(Boolean).length,t:(g.legal||[]).length};
+}
+function cardHTML(g){
+ const th=THEMES[g.theme],exp=g.status==="expected"||g.status==="preview";
+ const stamp=g.days==null
+  ? `<span class="stamp inf${exp?" dash":""}" style="${stampStyle(null,exp)}"><b>${exp?"?":"∞"}</b><small>${exp?"очікуємо":g.status==="rolling"?"постійно":"без дедл."}</small></span>`
+  : `<span class="stamp" style="${stampStyle(g.days)}"><b>${g.days}</b><small>${g.days===1?"день":"дн."}</small></span>`;
+ const lc=legalCount(g);
+ const ver=g.verified?`<span class="tag ok">✓ першоджерело</span>`:`<span class="tag warn">⚠ потребує перевірки</span>`;
+ const st=g.status==="open"?"":`<span class="tag ${exp?"wait":""}">${STS[g.status]}</span>`;
+ const dl=g.d?`Дедлайн ${fmt(g.d)}`:(g.status==="rolling"?"Без дедлайну":"Дату не оголошено");
+ return `<div class="cardwrap" data-id="${esc(g.id)}" draggable="true"><button type="button" class="card${exp?" exp":""}" data-id="${esc(g.id)}" style="--sec:var(${th.c})" aria-label="${esc(g.title)}: відкрити повні умови">
+  <span class="sec">${esc(th.n)}</span>
+  <span class="ttl">${esc(g.title)}</span>
+  <span class="org">${esc(g.donor)}</span>
+  <span class="meta"><span class="idx s-${g.sc.cat}"><b>${g.sc.total}</b><small>${RELS[g.sc.cat]}</small></span><span class="amt">${esc(g.amtShort)}</span></span>
+  <span class="meta"><span class="tag">${esc(FT[g.ft])}</span><span class="tag">${esc(AP[g.ap[0]])}</span><span class="tag">${esc(g.geoShort)}</span>${st}</span>
+  <span class="aud">${esc(g.audShort)}</span>
+  <span class="foot">${ver}${g.force&&g.sc.total<THR()?`<span class="tag">за ключовим словом</span>`:""}<span class="dl">${dl}</span><span class="dl">перев. ${fmt(g.checked)}</span>${lc.t?`<span class="dl">критерії ${lc.n}/${lc.t}</span>`:""}</span>
+  ${stamp}
+ </button>
+ <button type="button" class="star" data-star="${esc(g.id)}" aria-pressed="${stars.has(g.id)}" aria-label="${stars.has(g.id)?"Прибрати з обраного":"Додати в обране"}">★</button>
+ <span class="mv"><span class="grip" draggable="true" title="Перетягніть картку вище чи нижче в цій колонці" aria-hidden="true">⠿</span><button type="button" class="mvb" data-mv="-1" aria-label="Підняти вище: ${esc(g.title)}">▲</button><button type="button" class="mvb" data-mv="1" aria-label="Опустити нижче: ${esc(g.title)}">▼</button></span></div>`;
+}
+
+/* ---------- рендер дошки ---------- */
+function render(){
+ const ENR=enrich();
+ const live=ENR.filter(g=>!(g.days!=null&&g.days<0));
+ const expired=ENR.filter(g=>g.days!=null&&g.days<0);
+ const eligible=live.filter(onBoard);
+ const low=live.filter(g=>!onBoard(g));
+ const shown=eligible.filter(pass);
+ $("fOblW").hidden=state.geo!=="oblast";
+ Object.entries(SEL).forEach(([k,id])=>$(id).classList.toggle("on",!!state[k]));
+ $("fFrom").classList.toggle("on",!!state.from);$("fTo").classList.toggle("on",!!state.to);
+ $("sTotal").textContent=shown.length;
+ $("sDirect").textContent=shown.filter(g=>g.sc.cat==="direct").length;
+ $("sWeek").textContent=shown.filter(g=>g.days!=null&&g.days<=7).length;
+ $("sStar").textContent=stars.size;
+ const board=$("board");
+ board.innerHTML=COLS.map(c=>{
+  const items=applyOrder(c.k,shown.filter(g=>c.f(g.days)));
+  return `<section class="col" data-k="${c.k}" style="--colc:var(${c.c})" aria-label="${c.n}"><div class="col-head"><h2>${c.n}</h2><span>${items.length}</span></div><p class="col-note">${c.note}${ORDER[c.k]?" · порядок змінено вручну":""}</p>${items.length?items.map(cardHTML).join(""):`<div class="empty">Немає конкурсів за цими фільтрами</div>`}</section>`;
+ }).join("");
+ board.querySelectorAll(".card").forEach(b=>b.addEventListener("click",()=>openDlg(b.dataset.id)));
+ board.querySelectorAll(".star").forEach(b=>b.addEventListener("click",()=>toggleStar(b.dataset.star)));
+ board.querySelectorAll(".mvb").forEach(b=>b.addEventListener("click",()=>{const w=b.closest(".cardwrap");moveBy(w.closest(".col").dataset.k,w.dataset.id,+b.dataset.mv)}));
+ board.querySelectorAll(".col").forEach(c=>{const ws=c.querySelectorAll(".cardwrap");if(!ws.length)return;const u=ws[0].querySelector('[data-mv="-1"]'),d=ws[ws.length-1].querySelector('[data-mv="1"]');if(u)u.disabled=true;if(d)d.disabled=true});
+ $("fOrder").hidden=!Object.keys(ORDER).length;
+ renderAsides(low,expired);
+ renderBanner(ENR);
+ profLine();
+}
+function toggleStar(id){
+ if(stars.has(id))stars.delete(id);else stars.add(id);
+ sv("gd2-stars",[...stars]);render();
+ const b=$("dStar");if(b&&b.dataset.id===id){b.textContent=stars.has(id)?"★ В обраному":"☆ В обране"}
+}
+function renderBanner(ENR){
+ const ver=ENR.filter(g=>g.verified).length,tot=ENR.filter(g=>!(g.days!=null&&g.days<0)&&onBoard(g)).length;
+ const [y,m,d]=META.snapshot.split("-").map(Number);
+ const age=Math.round((today-new Date(y,m-1,d))/864e5);
+ const stale=age>14?` Дані старіють: минуло ${age} дн., дедлайни й статуси варто перевірити заново.`:"";
+ const src=META.src==="db"?"Конкурси читаються з бази артефакта й оновлюються, коли ви просите Claude повторити пошук.":"Показано вбудований знімок: база не підключена або недоступна для цього перегляду.";
+ $("bannerTxt").innerHTML=`<b>Дані станом на ${fmt(META.snapshot)}.</b> ${src} Першоджерело прочитано для ${ver} із ${tot} конкурсів на дошці; решта — з переліків і агрегатора, їх позначено ⚠. Завершені конкурси на дошку не потрапляють.${stale}${META.note?" "+esc(META.note):""}`;
+}
+function profLine(){
+ const gs=PROF.groups.length+PROF.custom.length;
+ $("profTxt").innerHTML=`Профіль ГО: <b>${gs}</b> цільових груп · <b>${PROF.themes.length}</b> напрямів · поріг <b>${THR()}</b> · ключових слів <b>${(PROF.always||[]).length}</b> · заявник: <b>${PROF.ap.map(k=>AP[k]).join(", ")||"не обрано"}</b>${PROF.region?` · область: <b>${esc(PROF.region)}</b>`:""}`;
+}
+function renderAsides(low,expired){
+ const li=(a)=>`<li><a href="${esc(a.u)}" target="_blank" rel="noopener noreferrer">${esc(a.t)}</a> <span>— ${esc(a.r)}</span></li>`;
+ const lowLi=low.sort((a,b)=>b.sc.total-a.sc.total).map(g=>`<li><a href="${esc(g.link)}" target="_blank" rel="noopener noreferrer">${esc(g.title)}</a> <span>— індекс ${g.sc.total} з 100 (поріг ${THR()}): ${esc(g.sc.parts.filter(p=>p.pts===0).map(p=>p.k.toLowerCase()).join(", ")||"низька сумарна відповідність")} без збігу</span></li>`).join("");
+ const expLi=expired.map(g=>`<li><a href="${esc(g.link)}" target="_blank" rel="noopener noreferrer">${esc(g.title)}</a> <span>— строк минув ${fmt(g.d)}, знято з дошки автоматично</span></li>`).join("");
+ $("asides").innerHTML=`
+ <details class="aside"><summary>Нижче порога відповідності (${low.length})</summary><ul>${lowLi||"<li><span>Немає</span></li>"}</ul></details>
+ <details class="aside" style="margin-top:10px"><summary>Завершені та виключені (${EXCLUDED.length+expired.length})</summary><ul>${expLi}${EXCLUDED.map(li).join("")}</ul></details>
+ <details class="aside" style="margin-top:10px"><summary>Черга перевірки: знайдено, але умови не підтверджено (${QUEUE.length})</summary><ul>${QUEUE.map(li).join("")}</ul></details>`;
+}
+
+/* ---------- повні умови ---------- */
+const dlg=$("dlg");
+function openDlg(id){
+ const g=enrich().find(x=>x.id===id); if(!g)return;
+ const th=THEMES[g.theme],sc=g.sc;
+ const done=legalDone[g.id]||[];
+ const lc=legalCount(g);
+ const eur=eurText(g);
+ $("dBody").style.setProperty("--sec",`var(${th.c})`);
+ $("dBody").innerHTML=`
+  <div class="eyebrow">${esc(th.n)}</div>
+  <h2 id="dTitle">${esc(g.title)}</h2>
+  <div class="idxbox s-none"><span class="big" style="color:var(--${sc.cat==="direct"?"calm":sc.cat==="high"?"stamp":"warm"})">${sc.total}</span>
+   <span class="idx s-${sc.cat}">${REL[sc.cat]}</span>
+   <span class="meter" style="color:var(--${sc.cat==="direct"?"calm":sc.cat==="high"?"stamp":"warm"})" role="img" aria-label="Індекс ${sc.total} зі 100"><i style="width:${sc.total}%"></i></span></div>
+  <table class="bd"><thead><tr><th>Критерій</th><th>Бали</th><th>Чому так</th></tr></thead><tbody>
+   ${sc.parts.map(p=>`<tr><td>${p.k}</td><td class="p">${p.pts} / ${p.max}</td><td class="w">${esc(p.why)}</td></tr>`).join("")}
+  </tbody></table>
+  ${g.force&&sc.total<THR()?`<div class="note info">Конкурс показано за ключовим словом із вашого профілю, хоча індекс ${sc.total} нижчий за поріг ${THR()}. Індекс не змінено.</div>`:""}
+  <div class="note">Тематична відповідність не означає права на участь. Юридичні й організаційні критерії нижче перевірте окремо: індекс їх не враховує.</div>
+  <dl>
+   <dt>Донор</dt><dd>${esc(g.donor)}</dd>
+   <dt>Аудиторія</dt><dd>${esc(g.audText)}</dd>
+   <dt>Хто подає</dt><dd>${esc(g.apText)}<br>${g.ap.map(k=>`<span class="tag">${esc(AP[k])}</span>`).join(" ")}</dd>
+   <dt>Фінансування</dt><dd>${esc(FT[g.ft])}</dd>
+   <dt>Розмір</dt><dd>${esc(g.amtText)}${eur?`<br><span class="src">${eur} (орієнтовно, курс у «Про дані»)</span>`:""}</dd>
+   <dt>Географія</dt><dd>${esc(g.geoText)}</dd>
+   <dt>Дедлайн</dt><dd>${esc(g.dText)}</dd>
+   <dt>Статус</dt><dd>${esc(STATUS[g.status])}</dd>
+   <dt>Першоджерело</dt><dd>${g.verified?`<span class="tag ok">✓ сторінку донора прочитано</span>`:`<span class="tag warn">⚠ сторінку донора не прочитано</span>`}</dd>
+   <dt>Остання перевірка</dt><dd>${fmt(g.checked)}</dd>
+  </dl>
+  ${g.legal&&g.legal.length?`<div><h3>Критерії участі: перевірте для вашої ГО (${lc.n}/${lc.t})</h3><ul class="chk">${g.legal.map((t,i)=>`<li><label><input type="checkbox" data-i="${i}" ${done[i]?"checked":""}> <span>${esc(t)}</span></label></li>`).join("")}</ul></div>`:""}
+  <div class="two">
+   <div><h3>Підтверджено джерелом</h3><ul>${(g.facts&&g.facts.length?g.facts:["Немає"]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
+   <div><h3>Припущення й потребує перевірки</h3><ul>${(g.assume&&g.assume.length?g.assume:["Немає"]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
+  </div>
+  <div class="actions">
+   <a class="btn" href="${esc(g.link)}" target="_blank" rel="noopener noreferrer">${esc(g.linkLabel)} ↗</a>
+   <span class="row"><button class="btn ghost" type="button" id="dStar" data-id="${esc(g.id)}">${stars.has(g.id)?"★ В обраному":"☆ В обране"}</button><button class="btn ghost" type="button" id="dClose">Закрити</button></span>
+  </div>`;
+ $("dStar").addEventListener("click",()=>toggleStar(g.id));
+ $("dClose").addEventListener("click",()=>dlg.close());
+ $("dBody").querySelectorAll("input[data-i]").forEach(c=>c.addEventListener("change",()=>{
+  const arr=(legalDone[g.id]||[]).slice();arr[+c.dataset.i]=c.checked;legalDone[g.id]=arr;sv("gd2-legal",legalDone);
+  const n=arr.filter(Boolean).length;$("dBody").querySelector("h3").textContent=`Критерії участі: перевірте для вашої ГО (${n}/${g.legal.length})`;render();
+ }));
+ dlg.showModal();
+}
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+
+/* ---------- профіль ГО ---------- */
+const dlgP=$("dlgP");
+function chkSet(name,obj,sel){return `<div class="fieldset">${Object.entries(obj).map(([k,v])=>`<label><input type="checkbox" name="${name}" value="${k}" ${sel.includes(k)?"checked":""}> ${esc(typeof v==="string"?v:v.n)}</label>`).join("")}</div>`}
+function openProf(){
+ $("pBody").innerHTML=`
+  <div class="eyebrow">Профіль організації</div>
+  <h2 id="pTitle">Для кого шукаємо гранти</h2>
+  <p class="src" style="margin:0">Від цих налаштувань залежить індекс відповідності кожного конкурсу. Усе зберігається лише у вашому браузері.</p>
+  <div><h3>Цільові групи</h3>${chkSet("groups",GROUPS,PROF.groups)}
+   <div class="row" style="margin-top:8px"><div class="fld" style="flex:1 1 220px"><span>Власна цільова група</span><input type="text" id="pCust" placeholder="напр. «ветеранки», «внутрішньо переміщені»"></div><button class="chip" type="button" id="pAdd">Додати</button></div>
+   <div class="fieldset" id="pCustList" style="margin-top:8px"></div></div>
+  <div><h3>Тематичні напрями</h3>${chkSet("themes",Object.fromEntries(Object.entries(THEMES).filter(([k])=>k!=="other")),PROF.themes)}</div>
+  <div><h3>Хто може подавати від імені вашої ГО</h3>${chkSet("ap",AP,PROF.ap)}</div>
+  <div><h3>Прийнятні типи фінансування</h3>${chkSet("ft",FT,PROF.ft)}</div>
+  <div><h3>Що потрапляє на дошку</h3>
+   <div class="row"><label class="fld" style="width:240px"><span>Поріг показу (бали)</span><select id="pThr"><option value="30">30</option><option value="40">40</option><option value="50">50 (типово)</option><option value="60">60</option></select></label></div>
+   <p class="src" style="margin:8px 0">Нижче порога конкурс іде у згорнутий список. Слово з поля нижче обходить поріг: конкурс виходить на дошку з позначкою, а індекс лишається чесним.</p>
+   <div class="row"><div class="fld" style="flex:1 1 220px"><span>Завжди показувати, якщо слово є в назві, донорі чи описі</span><input type="text" id="pKw" placeholder="напр. resilience, резилієнс"></div><button class="chip" type="button" id="pKwAdd">Додати</button></div>
+   <div class="fieldset" id="pKwList" style="margin-top:8px"></div></div>
+  <label class="fld" style="max-width:260px"><span>Область ГО</span><select id="pReg"></select></label>
+  <div class="actions"><button class="btn ghost" type="button" id="pReset">Скинути до типового</button><span class="row"><button class="btn" type="button" id="pSave">Зберегти</button><button class="btn ghost" type="button" id="pClose">Закрити</button></span></div>`;
+ fill($("pReg"),[["","Не вказана"]].concat(OBLS.map(o=>[o,o])));$("pReg").value=PROF.region;
+ let cust=PROF.custom.slice();
+ const drawCust=()=>{$("pCustList").innerHTML=cust.map((c,i)=>`<span class="chip">${esc(c)} <button type="button" data-rm="${i}" aria-label="Прибрати ${esc(c)}" style="background:none;border:0;cursor:pointer;color:inherit;font:inherit">×</button></span>`).join("");
+  $("pCustList").querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>{cust.splice(+b.dataset.rm,1);drawCust()}))};
+ drawCust();
+ $("pThr").value=String(THR());
+ let kws=(PROF.always||[]).slice();
+ const drawKw=()=>{$("pKwList").innerHTML=kws.map((c,i)=>`<span class="chip">${esc(c)} <button type="button" data-kr="${i}" aria-label="Прибрати ${esc(c)}" style="background:none;border:0;cursor:pointer;color:inherit;font:inherit">×</button></span>`).join("");
+  $("pKwList").querySelectorAll("[data-kr]").forEach(b=>b.addEventListener("click",()=>{kws.splice(+b.dataset.kr,1);drawKw()}))};
+ drawKw();
+ $("pKwAdd").addEventListener("click",()=>{const v=$("pKw").value.trim();if(v&&!kws.includes(v)){kws.push(v);$("pKw").value="";drawKw()}});
+ $("pAdd").addEventListener("click",()=>{const v=$("pCust").value.trim();if(v&&!cust.includes(v)){cust.push(v);$("pCust").value="";drawCust()}});
+ const vals=n=>[...$("pBody").querySelectorAll(`input[name="${n}"]:checked`)].map(i=>i.value);
+ $("pSave").addEventListener("click",()=>{PROF={groups:vals("groups"),custom:cust,themes:vals("themes"),ap:vals("ap"),ft:vals("ft"),region:$("pReg").value,threshold:+$("pThr").value,always:kws};sv("gd2-profile",PROF);dlgP.close();render()});
+ $("pReset").addEventListener("click",()=>{PROF=Object.assign({},P0);sv("gd2-profile",PROF);dlgP.close();render()});
+ $("pClose").addEventListener("click",()=>dlgP.close());
+ dlgP.showModal();
+}
+$("bProf").addEventListener("click",openProf);
+dlgP.addEventListener("click",e=>{if(e.target===dlgP)dlgP.close()});
+
+/* ---------- про дані, курси, імпорт ---------- */
+const dlgD=$("dlgD");
+const SCHEMA=`[{
+ "id":"unique-id","title":"Назва конкурсу","donor":"Донор",
+ "theme":"psych|mhpss|family|humanitarian|vetpolicy|social|civil|advocacy|other",
+ "themes2":["civil"],"aud":["fam","fallen","pow","missing","child","spouse","parent","crisis","vuln","other"],
+ "audShort":"…","audText":"…","ap":["ngo","nonprofit","coalition","partner"],"apState":"confirmed|check","apText":"…",
+ "ft":"project|institutional|operational|humanitarian|services|partner|research",
+ "amt":[500000],"cur":"UAH|EUR|USD","amtShort":"до 500 тис. грн","amtText":"…",
+ "geo":"ua|intl|oblast|consortium","geoShort":"…","geoText":"…","oblasts":[],
+ "d":"2027-03-01","dText":"…","status":"open|preview|expected|rolling",
+ "verified":true,"checked":"2026-12-01","link":"https://…","linkLabel":"Офіційне оголошення",
+ "kw":"MHPSS CSO","legal":["…"],"facts":["…"],"assume":["…"]
+}]`;
+function openData(){
+ $("xBody").innerHTML=`
+  <div class="eyebrow">Про дані</div>
+  <h2 id="xTitle">Що тут підтверджено, а що ні</h2>
+  <ul>
+   <li>Конкурси лежать у базі цього артефакта, а сторінка лише показує їх. Самі сайти донорів сторінка не опитує: дані оновлюються, коли ви просите Claude повторити пошук і звірити першоджерела. Остання перевірка: ${fmt(META.snapshot)}${META.updated?" ("+esc(META.updated)+")":""}.</li>
+   <li>Джерело зараз: ${META.src==="db"?"база артефакта.":"вбудований знімок (база недоступна або порожня для цього перегляду)."}</li>
+   <li>Позначка «✓ першоджерело» стоїть лише там, де сторінку донора справді прочитано. Сторінки ІСАР «Єднання» щодо чотирьох конкурсів прочитати не вдалося: суми й дедлайни взято з агрегатора GetGrant, тому вони позначені ⚠.</li>
+   <li>Конкурси, чий строк минув, дошка прибирає сама. Конкурси без підтверджених умов лежать у «Черзі перевірки», а не на дошці.</li>
+   <li>Родини військових прямо названі лише в наступному раунді таборів і ретритів (статус «Очікується»). Решта конкурсів охоплює їх через вразливі групи або через розвиток самої ГО.</li>
+  </ul>
+  <div><h3>Орієнтовні курси для фільтра суми</h3>
+   <div class="row"><label class="fld" style="width:180px"><span>грн за 1 €</span><input type="number" id="rUah" min="1" step="0.1" value="${RATE.uah}"></label>
+   <label class="fld" style="width:180px"><span>$ за 1 €</span><input type="number" id="rUsd" min="0.1" step="0.01" value="${RATE.usd}"></label>
+   <button class="chip" type="button" id="rSave">Застосувати</button></div></div>
+  <div><h3>Підключення джерел: імпорт у такому ж форматі</h3>
+   <p class="src" style="margin:0 0 8px">Вставте JSON-масив: картки отримають індекс відповідності за вашим профілем. Імпорт діє лише у вашому браузері й не змінює базу. Щоб додати конкурси для всіх, попросіть Claude оновити базу.</p>
+   <pre class="schema">${esc(SCHEMA)}</pre>
+   <textarea class="json" id="xJson" aria-label="JSON з конкурсами" placeholder="[ { … } ]" style="margin-top:8px"></textarea>
+   <div class="row" style="margin-top:8px"><button class="btn" type="button" id="xImp">Імпортувати</button><button class="btn ghost" type="button" id="xClr">Прибрати імпортовані (${USER.length})</button><span class="src" id="xMsg"></span></div></div>
+  <div class="actions"><span></span><button class="btn ghost" type="button" id="xClose">Закрити</button></div>`;
+ $("rSave").addEventListener("click",()=>{const u=parseFloat($("rUah").value),d=parseFloat($("rUsd").value);if(u>0&&d>0){RATE={uah:u,usd:d};sv("gd2-rate",RATE);render();$("xMsg").textContent=""}});
+ $("xImp").addEventListener("click",()=>{
+  try{
+   const arr=JSON.parse($("xJson").value);
+   if(!Array.isArray(arr)||!arr.length)throw new Error("Потрібен непорожній масив");
+   const ok=arr.map(g=>{
+    const need=["id","title","theme","aud","ap","ft","geo","status"];
+    for(const k of need)if(g[k]==null)throw new Error(`Немає поля «${k}»`);
+    if(!THEMES[g.theme]||!FT[g.ft]||!GEO[g.geo]||!STATUS[g.status])throw new Error(`Невідоме значення в «${g.id}»`);
+    return Object.assign({themes2:[],audShort:"",audText:"",apText:"",apState:"check",amt:[],cur:"UAH",amtShort:"не зазначено",amtText:"Не зазначено",geoShort:GEO[g.geo],geoText:GEO[g.geo],d:null,dText:"",verified:false,checked:META.snapshot,link:"#",linkLabel:"Посилання",kw:"",legal:[],facts:[],assume:[]},g);
+   });
+   const ids=new Set(BASE.map(g=>g.id));
+   USER=USER.filter(u=>!ok.some(n=>n.id===u.id)).concat(ok.filter(n=>!ids.has(n.id)));
+   sv("gd2-user",USER);render();$("xMsg").textContent=`Додано ${ok.length}`;
+  }catch(e){$("xMsg").textContent="Помилка: "+e.message}
+ });
+ $("xClr").addEventListener("click",()=>{USER=[];sv("gd2-user",USER);render();$("xMsg").textContent="Імпортовані прибрано"});
+ $("xClose").addEventListener("click",()=>dlgD.close());
+ dlgD.showModal();
+}
+$("bData").addEventListener("click",openData);
+dlgD.addEventListener("click",e=>{if(e.target===dlgD)dlgD.close()});
+
+/* ---------- поділитися фільтром (стан у #f-… як hex) ---------- */
+const hex=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,"0")).join("");
+const unhex=h=>new TextDecoder().decode(new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))));
+function diffState(){const o={};Object.keys(DEF).forEach(k=>{if(state[k]!==DEF[k])o[k]=state[k]});return o}
+$("fShare").addEventListener("click",()=>{
+ const d=diffState(),tok=Object.keys(d).length?"f-"+hex(JSON.stringify(d)):"";
+ try{location.hash=tok}catch(e){}
+ const url=location.href.split("#")[0]+(tok?"#"+tok:"");
+ $("shareBox").hidden=false;$("shareUrl").value=url;
+ const done=ok=>{$("shareMsg").textContent=ok?"Посилання скопійовано":"Виділіть і скопіюйте посилання"};
+ try{navigator.clipboard.writeText(url).then(()=>done(true),()=>{$("shareUrl").select();done(false)})}catch(e){$("shareUrl").select();done(false)}
+});
+function loadHash(){
+ try{
+  const h=location.hash.slice(1);
+  if(h.startsWith("f-")){
+   const o=JSON.parse(unhex(h.slice(2)));
+   Object.keys(o).forEach(k=>{if(k in DEF&&typeof o[k]===typeof DEF[k])state[k]=o[k]});
+  }
+ }catch(e){}
+}
+window.addEventListener("hashchange",()=>{state=Object.assign({},DEF);loadHash();sync();render()});
+
+/* ---------- старт ---------- */
+$("hMonth").textContent="· "+MONTHS[today.getMonth()]+" "+today.getFullYear();
+loadHash();sync();render();
+
+/* ---------- перетягування карток у межах колонки ---------- */
+let DRAG=null;
+const boardEl=$("board");
+const wrapOf=t=>t&&t.closest?t.closest(".cardwrap"):null;
+const clearMarks=()=>boardEl.querySelectorAll(".drop-before,.drop-after,.dragging").forEach(n=>n.classList.remove("drop-before","drop-after","dragging"));
+boardEl.addEventListener("dragstart",e=>{
+ const w=wrapOf(e.target);if(!w)return;
+ DRAG={id:w.dataset.id,k:w.closest(".col").dataset.k};
+ w.classList.add("dragging");
+ try{e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",DRAG.id);e.dataTransfer.setDragImage(w,24,24)}catch(x){}
+});
+function dropInfo(e){
+ const col=e.target.closest?e.target.closest(".col"):null;
+ if(!DRAG||!col||col.dataset.k!==DRAG.k)return null;
+ const w=wrapOf(e.target);
+ if(w&&w.dataset.id===DRAG.id)return {col,none:true};
+ if(w){const r=w.getBoundingClientRect();return {col,w,after:e.clientY>r.top+r.height/2}}
+ return {col,w:null,after:true};
+}
+boardEl.addEventListener("dragover",e=>{
+ const d=dropInfo(e);if(!d)return;
+ e.preventDefault();try{e.dataTransfer.dropEffect="move"}catch(x){}
+ boardEl.querySelectorAll(".drop-before,.drop-after").forEach(n=>n.classList.remove("drop-before","drop-after"));
+ if(d.none)return;
+ if(d.w)d.w.classList.add(d.after?"drop-after":"drop-before");
+ else{const all=d.col.querySelectorAll(".cardwrap"),last=all[all.length-1];if(last&&last.dataset.id!==DRAG.id)last.classList.add("drop-after")}
+});
+boardEl.addEventListener("drop",e=>{
+ const d=dropInfo(e);if(!d)return;
+ e.preventDefault();
+ const id=DRAG.id,k=DRAG.k,before=colIds(k).join();
+ DRAG=null;
+ if(d.none){clearMarks();return}
+ const ids=colIds(k).filter(x=>x!==id);
+ let i=d.w?ids.indexOf(d.w.dataset.id):ids.length;
+ if(d.w&&d.after)i++;
+ ids.splice(i,0,id);
+ if(ids.join()===before){clearMarks();return}
+ saveOrder(k,ids);
+});
+boardEl.addEventListener("dragend",()=>{DRAG=null;clearMarks()});
+$("fOrder").addEventListener("click",()=>{ORDER={};sv("gd2-order",ORDER);render()});
+
+/* ---------- підключення до бази артефакта ---------- */
+function initDb(){
+ const c=window.claude;
+ if(!c||!c.use) return;
+ c.use("db").then(db=>{
+  if(!db) return;
+  let t=setTimeout(()=>{META.note="База не відповідає, показано останні відомі дані.";render()},10000);
+  const stop=()=>{if(t){clearTimeout(t);t=null}};
+  try{
+   db.collection("grants").onSnapshot(s=>{
+    stop();
+    if(s.empty) return;
+    BASE=s.docs.map(d=>{const x=d.data()||{};return Object.assign({},x,{id:x.id||d.id})}).filter(g=>g.title&&THEMES[g.theme]&&FT[g.ft]&&GEO[g.geo]&&STATUS[g.status]&&Array.isArray(g.ap)&&Array.isArray(g.aud));
+    META.src="db";META.note="";render();
+   },()=>{stop();META.note="База недоступна, показано вбудований знімок.";render()});
+   db.collection("lists").onSnapshot(s=>{
+    s.docs.forEach(d=>{const it=(d.data()||{}).items;if(!Array.isArray(it))return;if(d.id==="excluded")EXCLUDED=it;if(d.id==="queue")QUEUE=it});
+    render();
+   },()=>{});
+   db.doc("meta/info").onSnapshot(s=>{
+    if(!s.exists)return;
+    const m=s.data()||{};
+    if(/^\d{4}-\d{2}-\d{2}$/.test(m.snapshot||""))META.snapshot=m.snapshot;
+    META.updated=typeof m.updated==="string"?m.updated:"";
+    render();
+   },()=>{});
+  }catch(e){}
+ }).catch(()=>{});
+}
+initDb();
+</script>
+
+</body></html>
